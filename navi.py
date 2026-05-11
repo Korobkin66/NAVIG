@@ -13,144 +13,76 @@ city_map_list = [
     [0, 0, 0, 0, 1]
 ]
 
-courier_location = (1, 1)  # стартовая позиция курьера (y, x)
+courier_location = (0, 0)  
 orders_location = [(4, 0), (0, 2), (4, 3)]  # координаты для доставки трех товаров
 
 
-def up_check(n, m):  # up_check(step[1], city_map_list[step[0]+1][step[1]]):
-    if n == 0:
-        global CHECKER_UP
-        CHECKER_UP = True
-        print(up_check, False)
+def direction_check(n, city_map_list):
+    if n[0] == 5 or n[0] < 0:
+        # print(direction_check, 'left and up', False)
         return False
-    if m == 0 or n == -1:
-        print(up_check, False)
+    # print(direction_check, True)
+
+    if n[1] < 0 or n[1] == 5:
+        # print(direction_check, 'right and down', False)
         return False
-    print(up_check, True)
+    # print(direction_check, True)
+
+    if city_map_list[n[0]][n[1]] == 0:
+        return False
     return True
 
 
-def down_check(n, m):
-    if n == SQUARE_SIZE:
-        global CHECKER_DOWN
-        CHECKER_DOWN = True
-        print(down_check, False)
-        return False
-    if m == 0 or n == 5:
-        print(down_check, False)
-        return False
-    print(down_check, True)
-    return True
+def four_step_check (step, city_map_list):
+    cross = [(step[0]+1, step[1]), (step[0]-1, step[1]), (step[0], step[1]+1), (step[0], step[1]-1)]
+    step_movement_recorder = []
+    for i in cross:
+        # print(i)
+        if direction_check(i, city_map_list):
+           step_movement_recorder.append(i)
+           print(i)
+    return step_movement_recorder
 
 
-def left_check(n, m):
-    if n == 0:
-        global CHECKER_LEFT
-        CHECKER_LEFT = True
-        print(left_check, False)
-        return False
-    if m == 0 or n == -1:
-        print(left_check, False)
-        return False
-    print(left_check, True)
-    return True
+def step_by_step(step, circle_step, step1, step2, step_list, point):
 
+    courier_path_variants = [courier_location]
 
-def right_check(n, m):
-    if n == SQUARE_SIZE:
-        global CHECKER_RIGHT
-        CHECKER_RIGHT = True
-        print(right_check, False)
-        return False
-    if m == 0 or n == 5:
-        print(right_check, False)
-        return False
-    print(right_check, True)
-    return True
+    slovarik = {courier_location:None}
+    {(0,0):(0,1),
+    (0,1):(0,2),
+    (0,2):(1,2)}
 
+    while courier_path_variants:
+        target = courier_path_variants.pop(0)
+        if point == target:
+            break
+        for i in four_step_check(target, city_map_list):
+            courier_path_variants.append(i)
+            slovarik[i] = target
 
-def check_circle(step, step1, where):
-    if step == list(courier_location) and step1 == where:
-        print(check_circle, True)
-        return True
-    print(check_circle, False)
-    return False
+    goal = point
 
+    while goal is not None:
+        print(goal)
+        goal = slovarik.get(goal)
 
-def step_by_step(step, circle_step, step1, step2, step_list, step_movement_recorder):
-    # step = list(courier_location)
-    # cml = city_map_list[step[0]][step[1]]
-    if step == list(courier_location):
-        if step not in step_movement_recorder:
-            circle_step = 1
-
-        else:
-            d = {'right': 'left', 'down': 'up', 'left': 'right', 'up': 'down'}
-            if len(step_list) > 0:
-                step1 = d[step_list[0]]
-            if len(step_list) > 1:
-                step2 = d[step_list[1]]
-    step_movement_recorder.append(step)
-    # if (step[0] < orders_location[0][0] and
-    #         right_check(step[0], city_map_list[step[1]][step[0]+1])) or check_circle(step, step1, 'right'):
-    if (right_check(step[0], city_map_list[step[1]][step[0]+1]) and
-            (check_circle(step, step1, 'right') or
-                step[0] < orders_location[0][0])):
-    # if step[0] < orders_location[0][0] and right_check(step[0], city_map_list[step[1]][step[0]+1]):
-        step[0] += 1
-        if circle_step == 1:
-            step_list.append('rigth')
-        print(step, 'right_check')
-        step_movement_recorder.append(step)
-    elif left_check(step[0], city_map_list[step[1]][step[0]-1]):
-        # or check_circle(step, step1, 'left'):
-        step[0] -= 1
-        if circle_step == 1:
-            step_list.append('left')
-        print(step, 'left_check')
-        step_movement_recorder.append(step)
-    # if step[1] > orders_location[0][1] and up_check(step[1], city_map_list[step[1]-1][step[0]]) or check_circle(step, step2, 'up'): 
-    if (up_check(step[1], city_map_list[step[1]-1][step[0]]) and
-            (check_circle(step, step2, 'up') or
-                step[1] > orders_location[0][1])):
-        step[1] -= 1
-        if circle_step == 1:
-            step_list.append('up')
-            circle_step = 0
-        print(step, 'up_check')
-    elif down_check(step[1], city_map_list[step[1]+1][step[0]]): 
-        # or check_circle(step, step2, 'down'):
-        step[1] += 1
-        if circle_step == 1:
-            step_list.append('down')
-            circle_step = 0
-        print(step, 'down_check')
-    return step, circle_step, step1, step2, step_list, step_movement_recorder
+    return step, circle_step, step1, step2, step_list
 
 
 def go_go_gadget():
     global courier_location
-    # circle_step = 0
-    # step1 = ''
-    # step2 = ''
-    # step_list = []
-    # step_movement_recorder = []
-    # j = 0
+
     step = list(courier_location)  # [::-1]
     for point in orders_location:
         circle_step = 0
         step1 = ''
         step2 = ''
         step_list = []
-        step_movement_recorder = []
-        j = 0
-        while step != list(point):  # [::-1]:
-            # print(step, orders_location[0])
-            if j == 14:
-                break
-            step_2, circle_step, step1, step2, step_list, step_movement_recorder = step_by_step(step, circle_step, step1, step2, step_list, step_movement_recorder)
-            step = step_2
-            j += 1
+
+        step_2, circle_step, step1, step2, step_list = step_by_step(step, circle_step, step1, step2, step_list, point)
+        step = step_2
+
         print('end')
         
         courier_location = tuple(step)
